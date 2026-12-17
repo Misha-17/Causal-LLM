@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Language Models Perform on Causal Reasoning Tasks</title>
+<title>How far have language models come on causal reasoning?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
@@ -76,19 +76,19 @@ footer{max-width:1040px;margin:80px auto 40px;padding:0 24px;font-size:13px;colo
 
 <header class="hero">
   <div class="eyebrow">Causal reasoning · CLadder v1.5</div>
-  <h1>How Language Models Perform on Causal Reasoning Tasks</h1>
-  <p class="lede">Top models now score above 90% on a benchmark where GPT-4 scored 62% in 2023. But one question type, collider bias, still sits near a coin flip, and the overall score hides it.</p>
+  <h1>How far have language models come on causal reasoning?</h1>
+  <p class="lede">In 2023, GPT-4 got 62% of CLadder's causal questions right. We ran ten current models on the same benchmark, and eight of them now score above 90%. One question type, collider bias, is still close to a coin flip, and the overall score hides it.</p>
   <div class="kpis">
     <div class="kpi"><b>10,112</b><span>yes/no questions with known answers</span></div>
-    <div class="kpi"><b>97.2%</b><span>best overall score (Claude Opus 5.5)</span></div>
+    <div class="kpi"><b>97.2%</b><span>Claude Opus 5.5, first of the ten models we ran</span></div>
     <div class="kpi"><b>62.0%</b><span>GPT-4 in the original 2023 paper</span></div>
   </div>
 </header>
 
 <div class="wrap">
 <nav id="toc">
-  <a href="#intro">1 Why causal reasoning</a>
-  <a href="#ladder">2 The ladder</a>
+  <a href="#intro">1 How far models have come</a>
+  <a href="#ladder">2 The test</a>
   <a href="#cot" class="sub">2.1 Six-step CausalCoT</a>
   <a href="#cf" class="sub">2.2 Counterfactuals</a>
   <a href="#scoring">3 How we scored</a>
@@ -102,59 +102,64 @@ footer{max-width:1040px;margin:80px auto 40px;padding:0 24px;font-size:13px;colo
 </nav>
 <main>
 
-<h2 id="intro">1 · Why causal reasoning</h2>
-<p>Say people who use an AI assistant finish more tasks than people who don't. Does the assistant help, or did its users pick easier tasks? A plain comparison of completion rates can't tell these apart, and it can credit the assistant with an effect it doesn't have. Telling them apart takes causal reasoning, and that is what we test in language models.</p>
-<p>In the example below, task difficulty is a <em>confounder</em>: it affects both who uses the assistant and who finishes.</p>
-<h3>Does the assistant help people finish tasks?</h3>
+<h2 id="intro">1 · How far have models come?</h2>
+<p>In 2023, Jin and colleagues released CLadder, a benchmark of 10,112 yes/no questions about cause and effect, and tested GPT-4 on it. GPT-4 got 62.03% right, where guessing gets 50%, and 70.40% with CausalCoT, a step-by-step prompt from the same paper. We wanted to see how far models have come since then, so we ran ten current models on CLadder v1.5, a corrected release of the same benchmark.</p>
+<p>The short version: eight of the ten now score above 90%, and Claude Opus 5.5 gets 97.20%. For eight of the nine models in Fig. 4.3, counterfactual questions (rung 3, explained in Section 2) are their weakest group. And on a batch of new questions, the two models we tested got collider bias right only 54% and 58% of the time, a few points above guessing.</p>
+<p>This post covers CLadder only. Its problems are made up and controlled, so a high score here doesn't tell us how a model handles causes in real data. We also score only the final yes or no, not the reasoning behind it.</p>
+
+<h3>A worked example: does the assistant help?</h3>
+<p>To see what makes these questions hard, here is a made-up example in CLadder's style. Say people who use an AI assistant finish more tasks than people who don't. Does the assistant help, or did its users pick easier tasks? Comparing completion rates can't tell these apart, and it can credit the assistant with an effect it doesn't have. In Fig. 1.1, task difficulty is a <em>confounder</em>: it affects both who uses the assistant and who finishes. Click through the three steps.</p>
 <figure>
   <div class="ctl" id="intro-ctl"><button class="on" data-v="0">1 · Raw numbers</button><button data-v="1">2 · Split by difficulty</button><button data-v="2">3 · Adjust for difficulty</button></div>
   <svg id="fig-intro" viewBox="0 0 720 270" role="img" aria-label="Simpson's paradox: raw data show the assistant adds 24 points, but after adjusting for task difficulty it lowers completion by 7.5 points"></svg>
   <figcaption id="intro-cap"></figcaption>
 </figure>
-<div class="rule">Raw data: +24 points. Adjusted for difficulty: −7.5 points. Same data, opposite answer.</div>
-<p class="next">So how do we test whether a model can tell these situations apart?</p>
+<p>The same 400 tasks give +24 points from the raw rates and −7.5 points once difficulty is held fixed. The counts alone can't tell you which number to trust. You also need to know what causes what: here, that difficulty drives who uses the assistant. CLadder tests whether a model can take that step.</p>
 
 <h2 id="ladder">2 · A test with known answers</h2>
-<p>We use CLadder (Jin and colleagues, 2023). It builds small made-up causal worlds, asks yes/no questions about them, and computes each answer with a causal inference engine. Half the answers are yes, so guessing scores 50%. The questions follow Judea Pearl's three rungs of causation.</p>
+<p>CLadder builds small made-up causal worlds like the one above, asks yes/no questions about them, and computes each answer with a causal inference engine, so every answer is known. Half the answers are yes, so guessing scores 50%. The questions follow Judea Pearl's three rungs of causation (Fig. 2.1). You can answer rung 1 from records alone, the way Step 1 of Fig. 1.1 reads the raw numbers. For rungs 2 and 3, you also need to know what causes what.</p>
 <figure>
   <button class="replay" data-for="fig-ladder">Replay</button>
   <svg id="fig-ladder" viewBox="0 0 720 342" role="img" aria-label="Animated ladder of causation: a model climbs from seeing to doing to imagining"></svg>
-  <figcaption><b>Fig. 2.1</b> The ladder of causation. You can answer rung 1 from records alone. For rungs 2 and 3, you also need to know what causes what. Blue, amber and violet mark rungs 1, 2 and 3 in every chart below.</figcaption>
+  <figcaption><b>Fig. 2.1</b> Pearl's ladder of causation, with one example question per rung. Blue, amber and violet mark rungs 1, 2 and 3 in every chart below.</figcaption>
 </figure>
+<p>Rung 3 has the most questions, 3,792 of the 10,112, against 3,160 each for rungs 1 and 2 (Fig. 2.2).</p>
 <figure>
   <svg id="fig-waffle" viewBox="0 0 720 128" role="img" aria-label="10,112 questions by rung and by yes/no"></svg>
-  <figcaption><b>Fig. 2.2</b> The 10,112 questions by rung, drawn to scale (each square ≈ 40 questions). Exactly 5,056 are yes and 5,056 are no.</figcaption>
+  <figcaption><b>Fig. 2.2</b> The 10,112 questions by rung, drawn to scale (each square ≈ 40 questions), and by answer: 5,056 yes and 5,056 no.</figcaption>
 </figure>
 
 <h3 id="cot">2.1 · The six CausalCoT steps</h3>
-<p>We also prompt models with CausalCoT, the six-step prompt from the CLadder paper. Click through the steps below. The example is the assistant question from Section 1.</p>
+<p>We also prompted models with CausalCoT, the six-step prompt from the CLadder paper. Click through the steps below. The example is the assistant question from Section 1, and it ends in No.</p>
 <div class="stepper"><div class="steps" id="steps"></div><div class="panel"><svg id="step-graph" viewBox="0 0 240 175"></svg><div id="step-text"></div></div></div>
-<p class="note">Asking for the steps does not mean the model follows them. Section 7 shows where it doesn't.</p>
+<p>The prompt asks for these six steps, but a model's reasoning can skip or contradict them. Section 7 shows answers where the reasoning gets the sign right and the final answer still says the opposite.</p>
 
 <h3 id="cf">2.2 · Computing a counterfactual</h3>
+<p>Rung 3 questions ask about something that didn't happen: would this failed task have worked if the person had used the assistant? Answering takes three steps, shown in Fig. 2.3. Hover over or tap a step to play it.</p>
 <figure>
   <svg id="fig-cf" viewBox="0 0 720 204" role="img" aria-label="Animated three-step counterfactual: abduction, action, prediction"></svg>
-  <figcaption id="cf-cap"><b>Fig. 2.3</b> The three steps of a counterfactual. Hover over (or tap) a step to play it.</figcaption>
+  <figcaption id="cf-cap"><b>Fig. 2.3</b> The three steps of a counterfactual: abduction, action and prediction.</figcaption>
 </figure>
 
 <h2 id="scoring">3 · How we scored the models</h2>
-<p>We evaluate only the model's final yes-or-no answer, not its reasoning. The tested model also plays no part in setting the answers.</p>
+<p>We score only the model's final yes or no, not its reasoning. The tested model plays no part in setting the answers: they come from CLadder's answer key.</p>
 <figure>
   <button class="replay" data-for="fig-pipe">Replay</button>
   <svg id="fig-pipe" viewBox="0 0 720 250" role="img" aria-label="Animated scoring pipeline: questions flow through the model, the answer is parsed and compared, and land in correct, wrong or invalid bins"></svg>
   <figcaption><b>Fig. 3.1</b> <span class="sim">illustration</span>The scoring pipeline. A response with no usable yes/no (for example, cut off at the token cap) counts as wrong. The tokens and counts here are made up for the illustration.</figcaption>
 </figure>
-<h3>Overall is not the average of the rungs</h3>
-<p>The overall score counts each question once. Rung 3 has the most questions, so it counts for more than it would in a plain average of the three rung scores.</p>
+<h3>Rung 3 counts for more in the overall score</h3>
+<p>The overall score counts each question once. Since rung 3 has the most questions, it weighs more than it would in a plain average of the three rung scores. Gemini 2.5 Flash shows the effect: the plain average of its rung scores is 85.94%, but its overall score is 85.43%, because its weakest rung (rung 3, 77.85%) is also the largest.</p>
 <figure>
   <svg id="fig-weight" viewBox="0 0 720 150"></svg>
-  <figcaption><b>Fig. 3.2</b> Example: Gemini 2.5 Flash. Each segment's width is that rung's share of questions. The plain average of its rung scores is 85.94%, but its overall score is 85.43%, because its weakest rung is also the largest.</figcaption>
+  <figcaption><b>Fig. 3.2</b> Gemini 2.5 Flash by rung. Each segment's width is that rung's share of the 10,112 questions.</figcaption>
 </figure>
 <h3>Invalid responses count as wrong</h3>
+<p>A response with no usable final yes or no counts as wrong. Gemini Argon gave 175 of these, mostly on rung 2 and mostly because it hit its token cap. Counted as wrong, they put its score at 95.67%. On its 9,937 valid answers alone it would be 97.35%. That 1.68-point difference is larger than the 1.53 points between Argon and Opus 5.5 in Fig. 4.1.</p>
 <figure>
   <div class="legend"><span><i style="background:#a9c7a4"></i>Correct</span><span><i style="background:#cfcac0"></i>Wrong</span><span><i style="background:#e2a597"></i>Invalid (no final answer)</span></div>
   <svg id="fig-invalid" viewBox="0 0 720 96"></svg>
-  <figcaption><b>Fig. 3.3</b> Gemini Argon produced 175 invalid responses, mostly on rung 2 and mostly from hitting its token cap. Counted as wrong, its score is 95.67%. On its 9,937 valid answers alone, it is 97.35%.</figcaption>
+  <figcaption><b>Fig. 3.3</b> Gemini Argon's answers. Top: all 10,112 questions, with invalid responses counted as wrong. Bottom: the 9,937 valid answers only.</figcaption>
 </figure>
 <h3>Three groups of runs</h3>
 <div class="cards" style="grid-template-columns:repeat(3,1fr)">
@@ -162,87 +167,93 @@ footer{max-width:1040px;margin:80px auto 40px;padding:0 24px;font-size:13px;colo
   <div class="card"><div class="k">Newer models</div><h4>3 models added</h4>Claude Opus 5.5, Gemini Argon and GPT-6.1 Sol, each with its own reasoning setting.</div>
   <div class="card"><div class="k">Reference only</div><h4>GPT-4, 2023 paper</h4>Different model and setup. We copied these scores from the paper and did not rerun them.</div>
 </div>
-<div class="rule">Settings differ between groups, so we don't read small gaps between models as rankings.</div>
+<p>Prompts and settings differ between these groups, so we don't treat a one- or two-point gap between models as a ranking.</p>
 
 <h2 id="results">4 · Results on the public test</h2>
+<p>Fig. 4.1 answers the question we started with. Eight of the ten models score above 90%, against 62.03% for GPT-4 in 2023 (70.40% with CausalCoT). Claude Opus 5.5 is first at 97.20%. GPT-5.4 Nano, at 54.80%, is the only one close to guessing.</p>
 <figure>
   <svg id="fig-overall" viewBox="0 0 720 420"></svg>
-  <figcaption><b>Fig. 4.1</b> Overall accuracy. Gray rows come from the original 2023 paper (different model and setup; we did not rerun them). The dashed line marks random guessing (50%). Gaps of one or two points mean little because settings differ.</figcaption>
+  <figcaption><b>Fig. 4.1</b> Overall accuracy on the 10,112 public questions. Gray rows are GPT-4 scores copied from the 2023 paper (different model and setup; we did not rerun them). The dashed line is random guessing (50%).</figcaption>
 </figure>
-<p>The overall score hides how each model gets there. Every question a model misses belongs to one rung, so we can stack its errors into one bar.</p>
+<p>The overall score hides how each model gets there. Every wrong answer belongs to one rung, so we can stack a model's errors into one bar (Fig. 4.2). The rungs don't share the errors evenly. Claude Opus 5.5 gets about 186 rung-3 questions wrong and about 15 on rung 2. Claude Sonnet 4.6 gets about 481 wrong on rung 2 alone, more than its rung 1 and rung 3 errors together (85 + 335).</p>
 <figure>
   <div class="legend"><span><i style="background:#5f9fdc"></i>Rung 1 · seeing</span><span><i style="background:#e0a458"></i>Rung 2 · doing</span><span><i style="background:#8f7cc8"></i>Rung 3 · imagining</span></div>
   <svg id="fig-budget" viewBox="0 0 720 340"></svg>
-  <figcaption><b>Fig. 4.2</b> Wrong answers out of 10,112, split by rung. We estimate them from rung accuracy × questions per rung. Shorter is better. We leave GPT-5.4 Nano (~4,570 wrong) off for scale.</figcaption>
+  <figcaption><b>Fig. 4.2</b> Estimated wrong answers out of 10,112, split by rung (rung accuracy × questions per rung). Shorter is better. GPT-5.4 Nano (~4,570 wrong) is left off for scale.</figcaption>
 </figure>
+<p>Fig. 4.3 shows the same split as accuracy; the numbers on the right read rung 1 → 2 → 3. For every model except Claude Sonnet 4.6, the violet rung-3 segment is the shortest. Sonnet 4.6 scores 91.09% overall, but its rung 2 (84.78%) sits 12.5 points below its rung 1 (97.31%).</p>
 <figure>
   <div class="legend"><span><i style="background:#5f9fdc"></i>Rung 1</span><span><i style="background:#e0a458"></i>Rung 2</span><span><i style="background:#8f7cc8"></i>Rung 3</span></div>
   <svg id="fig-rungs" viewBox="0 0 720 340"></svg>
-  <figcaption><b>Fig. 4.3</b> Accuracy per rung on one bar, read rung 1 → 2 → 3. For every model except Claude Sonnet 4.6, the violet rung-3 segment is the shortest. Sonnet 4.6 scores lowest on rung 2 (84.78%).</figcaption>
+  <figcaption><b>Fig. 4.3</b> Accuracy on each rung, one bar per model. The table has the exact values.</figcaption>
   <details><summary>View table</summary><div id="tbl1"></div></details>
 </figure>
-<div class="rule">Claude Sonnet 4.6 scores 91.1% overall, yet its rung 2 sits 12.5 points below its rung 1.</div>
-<p class="next">But is the public test still a fair test, or have models seen it?</p>
 
 <h2 id="newbatch">5 · Do the results hold on new questions?</h2>
-<p>One possible scenario is that the models saw the public CLadder questions during training. To check this, we ran GPT-5.5 and Claude Opus 4.8 on a new batch of questions that is not part of the public release. The batch covers the same three rungs and the same ten question types.</p>
+<p>CLadder has been public since 2023, so the models may have seen its questions during training. To check, we ran GPT-5.5 and Claude Opus 4.8 on a new batch of questions that isn't part of the public release. It covers the same three rungs and the same ten question types.</p>
+<p>Both models drop a little. GPT-5.5 goes from 95.09% to 92.87% (−2.22 points) and Opus 4.8 from 91.39% to 90.00% (−1.39). GPT-5.5 stays ahead.</p>
 <figure>
   <div class="legend"><span><i style="background:#dcd7cc"></i>Public test</span><span><i style="background:#8b8577"></i>New batch</span></div>
   <svg id="fig-slope" viewBox="0 0 720 90"></svg>
-  <figcaption><b>Fig. 5.1</b> Public test → new batch. GPT-5.5 drops 2.22 points and Opus 4.8 drops 1.39. GPT-5.5 stays ahead.</figcaption>
+  <figcaption><b>Fig. 5.1</b> Overall accuracy on the public test and on the new batch.</figcaption>
 </figure>
+<p>Split by rung, GPT-5.5's lead grows from rung 1 to rung 3: 0.40 points, then 2.22, then 5.44 (Fig. 5.2).</p>
 <figure>
   <div class="legend"><span><i style="background:#4f9fae"></i>GPT-5.5</span><span><i style="background:#e58f74"></i>Claude Opus 4.8</span></div>
   <svg id="fig-gap" viewBox="0 0 720 130"></svg>
-  <figcaption><b>Fig. 5.2</b> New-batch accuracy by rung. GPT-5.5's lead grows at each rung: 0.40 → 2.22 → 5.44 points.</figcaption>
+  <figcaption><b>Fig. 5.2</b> New-batch accuracy by rung for each model, with GPT-5.5's lead in points.</figcaption>
 </figure>
-<p>By question type, the two models differ most on natural indirect effects, where GPT-5.5 leads by 7.33 points (Fig. 6.1). Collider bias is the only type where Opus 4.8 leads. Both models score 100% on backdoor adjustment in this batch.</p>
-<p>Neither model returned an empty answer. Each answered “yes” 47.2% of the time; the answer key may have a different split. We captured 3,574 reasoning traces from GPT-5.5 and 6,428 from Opus 4.8. Trace counts don't measure how long a model thought or how much computing it used.</p>
+<p>Neither model returned an empty answer. Both answered “yes” on 47.2% of questions; the new batch's answer key may have a different split. We captured 3,574 reasoning traces from GPT-5.5 and 6,428 from Opus 4.8. These counts aren't a measure of how long a model thought or how much computing it used.</p>
 
 <h2 id="types">6 · Where do the models go wrong?</h2>
+<p>Splitting the new batch by CLadder's ten question types (Fig. 6.1) shows where most of the trouble is. On collider bias, GPT-5.5 gets 54.21% and Opus 4.8 gets 58.11%, a few points above guessing. The next-lowest type, natural indirect effect, is at 75.29% for Opus 4.8 and 82.62% for GPT-5.5. GPT-5.5 leads there by 7.33 points, more than on any other type. Collider bias is the only type where Opus 4.8 leads, and both models get every backdoor adjustment question right.</p>
 <figure>
   <div class="legend"><span><i style="background:#4f9fae"></i>GPT-5.5</span><span><i style="background:#e58f74"></i>Claude Opus 4.8</span></div>
   <svg id="fig-types" viewBox="0 0 720 420"></svg>
-  <figcaption><b>Fig. 6.1</b> New-batch accuracy by question type, sorted by the weaker model. The dashed line marks chance (50%). Collider bias sits just above it for both models.</figcaption>
+  <figcaption><b>Fig. 6.1</b> New-batch accuracy by question type, sorted by the weaker model's score. The dashed line is chance (50%). The collider bias row is highlighted.</figcaption>
 </figure>
-<h3>Why colliders are hard</h3>
-<p>Two traits that are unrelated overall can look linked once you look only at a selected group. Among admitted students, athletes seem to have lower grades.</p>
+<h3>Why are colliders hard?</h3>
+<p>A collider is a variable that two others both cause. Two traits that are unrelated overall can look linked once you look only at a group selected on the collider. In Fig. 6.2, a simulated applicant gets in when athletic ability plus grades passes a cutoff. Switch to “Admitted only”: among admitted students, athletes seem to have lower grades.</p>
 <figure>
   <div class="ctl"><button class="on" data-v="all">All applicants</button><button data-v="adm">Admitted only</button></div>
   <svg id="fig-collider" viewBox="0 0 720 300"></svg>
-  <figcaption><b>Fig. 6.2</b> <span class="sim">simulated data</span>An applicant gets in when athletic ability plus grades passes a cutoff. Filtering on admission (the collider) creates a negative link that is not there in the full population.</figcaption>
+  <figcaption><b>Fig. 6.2</b> <span class="sim">simulated data</span>Applicants by athletic ability and grades. Admission requires the two to add up past a cutoff. The number on the right is the correlation between the two traits among the points shown.</figcaption>
 </figure>
-<div class="rule">Confounders: adjust for them. Colliders: do not. Models still mix the two up.</div>
+<p>This is the reverse of Section 1. There, adjusting for difficulty removed the bias. Here, filtering on admission creates it. A model has to read from the graph which case it is in: adjust for a confounder, and leave a collider alone. Section 7 shows models getting this wrong.</p>
 
 <h2 id="errors">7 · Three error patterns</h2>
-<p>We reviewed the wrong answers from Claude Sonnet 4.6 (892) and Gemini 2.5 Flash (1,456) and flagged those that fit one of three recurring patterns: 312 from Sonnet and 455 from Flash. In an answer flip, the reasoning reaches the right conclusion but the final yes/no says the opposite. In a direction error, the model gets the sign of the effect wrong. In adjustment confusion, the model adjusts for the wrong variable, such as a collider.</p>
+<p>We reviewed the wrong answers from Claude Sonnet 4.6 (892) and Gemini 2.5 Flash (1,456) and flagged those that fit one of three recurring patterns: 312 from Sonnet and 455 from Flash. The other 580 and 1,001 didn't fit any of the three. The two excerpts below illustrate the patterns with the examples from Sections 1 and 6.</p>
 <figure>
   <div class="legend"><span><i style="background:#d4ae45"></i>Answer flip</span><span><i style="background:#4f9fae"></i>Direction error</span><span><i style="background:#d47f68"></i>Adjustment confusion</span></div>
   <svg id="fig-patterns" viewBox="0 0 720 90"></svg>
-  <figcaption><b>Fig. 7.1</b> Share of flagged answers by pattern. We show shares because the totals differ (312 vs 455). Sonnet mostly gets the sign wrong; Flash mostly flips or confuses adjustment.</figcaption>
+  <figcaption><b>Fig. 7.1</b> Flagged answers by pattern, as a share of each model's flagged total (312 for Sonnet 4.6, 455 for Flash).</figcaption>
 </figure>
+<p><b>Answer flip.</b> The reasoning reaches the right conclusion, but the final yes or no says the opposite. We found 115 of these among Sonnet's 312 flagged answers (37%) and 265 among Flash's 455 (58%).</p>
 <div class="trace"><div class="hd"><span>Answer flip</span><span style="color:var(--muted)">illustrative excerpt</span></div>
 <div class="bd">… ATE = 0.575 − 0.65 = −0.075 &lt; 0, so the assistant lowers completion.<br><mark>Final answer: Yes</mark></div></div>
+<p><b>Direction error.</b> The model gets the sign of the effect wrong. This is Sonnet's main pattern, 163 of 312 (52%), and almost absent for Flash, 12 of 455 (3%).</p>
+<p><b>Adjustment confusion.</b> The model adjusts for the wrong variable, such as a collider. We found 34 for Sonnet (11%) and 178 for Flash (39%).</p>
 <div class="trace"><div class="hd"><span>Adjustment confusion</span><span style="color:var(--muted)">illustrative excerpt</span></div>
 <div class="bd">… to remove bias we condition on <mark>admission status</mark> (collider), then compare …</div></div>
 
 <h2 id="thinking">8 · Does more thinking help?</h2>
-<p>We reran Opus 4.8 on 4,608 questions where it showed no visible reasoning, this time with a thinking budget of at least 1,024 tokens. On those questions, accuracy rose from 88.60% to 90.23%.</p>
+<p>A little. We reran Opus 4.8 on 4,608 questions where it showed no visible reasoning, this time with a thinking budget of at least 1,024 tokens. On those questions, accuracy rose from 88.60% to 90.23%. The rerun fixed 114 answers and broke 39, a net gain of 75 (Fig. 8.1, top).</p>
+<p>By question type (Fig. 8.1, bottom), correlation gained 6.1 points, more than any other type. Accuracy rose on seven types and fell slightly on two: marginal probability (−0.5) and collider bias (−0.6). On collider bias, the weakest type in Section 6, the extra thinking did not help.</p>
 <figure>
   <svg id="fig-fixed" viewBox="0 0 720 70"></svg>
   <svg id="fig-think" viewBox="0 0 720 330"></svg>
-  <figcaption><b>Fig. 8.1</b> Top: answers the rerun fixed (114) and broke (39). Bottom: change in accuracy by question type, in percentage points. Accuracy rose on seven types and fell slightly on collider bias (−0.6) and marginal probability (−0.5).</figcaption>
+  <figcaption><b>Fig. 8.1</b> Top: answers the rerun fixed (114) and broke (39). Bottom: change in accuracy by question type, in percentage points.</figcaption>
 </figure>
 
 <h2 id="open">9 · Open questions</h2>
-<p>The old and new runs differ in model, prompt and settings, so we can't isolate the cause of each score change. Next tests, which we haven't run yet:</p>
-<div class="cards">
-  <div class="card"><div class="k">Robustness</div><h4>Reworded questions</h4>Same answer, new wording. Do scores hold?</div>
-  <div class="card"><div class="k">Process</div><h4>Step-by-step checks</h4>Score graph reading, formula choice, arithmetic and final answer separately.</div>
-  <div class="card"><div class="k">Compute</div><h4>Reasoning budgets</h4>Vary the thinking budget and plot accuracy against it.</div>
-  <div class="card"><div class="k">Calibration</div><h4>Unanswerable questions</h4>Does the model say "cannot be determined" when it should?</div>
-</div>
-<p class="note">CLadder uses controlled, made-up problems. A high score here does not show that a model reasons well about causes in real data.</p>
+<p>Our old and new runs differ in model, prompt and settings at the same time, so we can't say which of these caused each score change. These are the tests we'd run next. We haven't run any of them yet.</p>
+<ul class="refs">
+  <li>If we reword the questions and keep the answers, do the scores hold?</li>
+  <li>Which CausalCoT step fails first? Scoring graph reading, formula choice, arithmetic and the final answer separately would show how many errors start before the last step.</li>
+  <li>How does accuracy change as the thinking budget grows? Section 8 tried one setting, at least 1,024 tokens.</li>
+  <li>Does a model say “cannot be determined” when it should? Every CLadder question has a yes or no answer, so the benchmark can't tell us.</li>
+</ul>
+<p>To run your own model on the same questions, start from the dataset page on Hugging Face (reference 2), which links the corrected v1.5 file. The GPT-4 numbers we compare against are in Table 2 of the paper (reference 1).</p>
 
 <h2 id="references">References and data sources</h2>
 <ol class="refs">
@@ -328,9 +339,9 @@ function sep(g,y){el("line",{x1:0,x2:720,y1:y,y2:y,stroke:C.grid},g)}
  const EASY="#e3cd8e",HARD="#a9844f",PLAIN="#b9b4a8";
  /* 200 tasks per group. raw mix: with = 160 easy / 40 hard, without = 40 / 160. adjusted mix: 100 / 100 */
  const G={with:{rate:[.85,.30],raw:[160,40]},without:{rate:[.90,.40],raw:[40,160]}};
- const CAP=["<b>Fig. 1.1 · Step 1, raw numbers.</b> Each square is one task, 200 per group; filled means finished. Assistant users finished 74% of their tasks; non-users finished 50%. Read naively, the assistant adds 24 points.",
- "<b>Fig. 1.1 · Step 2, split by difficulty.</b> Light squares are easy tasks, dark squares hard ones. Assistant users picked mostly easy tasks (160 of 200). Within each difficulty level they finish less often: 85% vs 90% on easy tasks, 30% vs 40% on hard ones.",
- "<b>Fig. 1.1 · Step 3, adjust for difficulty.</b> Cut the arrow from difficulty to assistant use and give both groups the same 50/50 mix (backdoor adjustment). Now 57.5% vs 65%: the assistant lowers completion by 7.5 points. The raw +24 came from which tasks people chose. This reversal is Simpson's paradox."];
+ const CAP=["<b>Fig. 1.1 · Step 1, raw numbers.</b> <span class=\"sim\">made-up numbers</span>Each square is one task, 200 per group; filled means finished. Assistant users finished 74% of their tasks; non-users finished 50%. Read naively, the assistant adds 24 points.",
+ "<b>Fig. 1.1 · Step 2, split by difficulty.</b> <span class=\"sim\">made-up numbers</span>Light squares are easy tasks, dark squares hard ones. Assistant users picked mostly easy tasks (160 of 200). Within each difficulty level they finish less often: 85% vs 90% on easy tasks, 30% vs 40% on hard ones.",
+ "<b>Fig. 1.1 · Step 3, adjust for difficulty.</b> <span class=\"sim\">made-up numbers</span>Cut the arrow from difficulty to assistant use and give both groups the same 50/50 mix (backdoor adjustment). Now 57.5% vs 65%: the assistant lowers completion by 7.5 points. The raw +24 came from which tasks people chose. This reversal is Simpson's paradox."];
  /* graph */
  const n={Z:[110,58],X:[40,170],Y:[180,170]};
  const gz=el("g",{},s);const eZX=edge(gz,s,n.Z,n.X),eZY=edge(gz,s,n.Z,n.Y);edge(s,s,n.X,n.Y);
